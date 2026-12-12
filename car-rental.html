@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>গাড়ি ভাড়ার বুকিং খাতা</title>
+<meta name="claude:search" content="গাড়ি ভাড়ার বুকিং ম্যানেজার। একাধিক গাড়ি যোগ করা যায়, প্রতিটি গাড়ির আলাদা ক্যালেন্ডার ও ২৪ ঘণ্টার স্লট দেখায়। ফাঁকা স্লট সবুজ, বুকড স্লট লাল। কার রেন্টাল ক্যালেন্ডার বা বুকিং শিডিউলারের মতো।">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#f5f6f8;--card:#fff;--text:#1b1f27;--muted:#667085;--line:#e3e6ec;--accent:#2457d6;--accent-t:#fff;
+  --g:#27ae60;--r:#d9382a;--gbg:#e6f6ec;--gfg:#146c3a;--rbg:#fde8e5;--rfg:#a3271c;--soft:#eef2fb;
+  color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#11141a;--card:#1a1f28;--text:#eceff4;--muted:#98a2b3;--line:#2b3240;--accent:#6c93ff;--accent-t:#0d1220;
+  --g:#3fcf7a;--r:#ff6b5a;--gbg:#143324;--gfg:#7ee3a6;--rbg:#3a1b17;--rfg:#ff9d90;--soft:#202838;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11141a;--card:#1a1f28;--text:#eceff4;--muted:#98a2b3;--line:#2b3240;--accent:#6c93ff;--accent-t:#0d1220;
+  --g:#3fcf7a;--r:#ff6b5a;--gbg:#143324;--gfg:#7ee3a6;--rbg:#3a1b17;--rfg:#ff9d90;--soft:#202838;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+h1{font-size:1.35rem;margin:0}h2{font-size:1.05rem;margin:0 0 10px}
+.badge{font-size:.78rem;color:var(--muted);margin:2px 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:8px 0 3px}
+input{font:inherit;color:var(--text);width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{font:inherit;color:var(--text);cursor:pointer}
+.btn{width:100%;padding:11px 14px;border-radius:10px;border:0;background:var(--accent);color:var(--accent-t);font-weight:600;margin-top:12px}
+.sm{width:auto;margin:0;padding:6px 11px;border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--text);font-weight:500;font-size:.85rem}
+.sm.sure{color:var(--r);border-color:var(--r)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.carrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--soft);cursor:pointer}
+.carrow b{display:block}.carrow small{color:var(--muted)}
+.pill{padding:3px 10px;border-radius:99px;font-size:.8rem;font-weight:600;white-space:nowrap}
+.pill.f{background:var(--gbg);color:var(--gfg)}.pill.b{background:var(--rbg);color:var(--rfg)}
+.legend{display:flex;gap:14px;font-size:.85rem;margin-bottom:10px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.mnav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;font-size:.75rem;color:var(--muted)}
+.day{border:1px solid var(--line);background:var(--card);border-radius:9px;padding:4px 3px 5px;text-align:center;font-size:.85rem}
+.day.sel{outline:2px solid var(--accent)}.day.today b{color:var(--accent)}
+.strip{display:grid;grid-template-columns:repeat(24,1fr);height:7px;margin-top:3px;gap:0;border-radius:3px;overflow:hidden}
+.strip i{background:var(--g)}.strip i.r{background:var(--r)}
+.slot{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;margin-bottom:4px;font-size:.9rem}
+.slot.free{background:var(--gbg);color:var(--gfg);cursor:pointer}
+.slot.busy{background:var(--rbg);color:var(--rfg)}
+.slot b{font-weight:600;white-space:nowrap}.slot span{text-align:right;min-width:0;overflow-wrap:anywhere}
+.bk{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.bk:last-child{border-bottom:0}.bk small{color:var(--muted);display:block}
+.acts{display:flex;gap:6px}
+.msg{color:var(--r);font-size:.85rem;min-height:1.1em;margin-top:6px}
+.empty{color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚗 গাড়ি ভাড়ার বুকিং খাতা</h1>
+  <div class="badge" id="status">লোড হচ্ছে…</div>
+  <div id="app"></div>
+</div>
+<script>
+var cars=[],bookings=[],store=null;
+var now0=new Date();
+var view={car:null,y:now0.getFullYear(),m:now0.getMonth(),day:null,edit:null};
+var MONTHS=["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+var WD=["রবি","সোম","মঙ্গল","বুধ","বৃহ","শুক্র","শনি"];
+var H=3600000;
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function p2(n){return String(n).padStart(2,"0")}
+function dkey(y,m,d){return y+"-"+p2(m+1)+"-"+p2(d)}
+function dayStart(k){return new Date(k+"T00:00").getTime()}
+function fmt(t){var d=new Date(t);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+" "+p2(d.getHours())+":"+p2(d.getMinutes())}
+function tl(t){var d=new Date(t);return dkey(d.getFullYear(),d.getMonth(),d.getDate())+"T"+p2(d.getHours())+":"+p2(d.getMinutes())}
+function uid(p){return p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function carBk(){return bookings.filter(function(b){return b.carId===view.car})}
+function ov(b,s,e){return b.start<e&&b.end>s}
+
+/* ---------- সংরক্ষণ ---------- */
+var LS="rentals.v1";
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({cars:cars,bookings:bookings}))}catch(e){}}
+function useLocal(){
+  try{var o=JSON.parse(localStorage.getItem(LS)||"null");if(o){cars=o.cars||[];bookings=o.bookings||[]}}catch(e){}
+  store={
+    put:function(id,o){var arr=id[0]==="c"?cars:bookings;var v=Object.assign({id:id},o);var i=arr.findIndex(function(x){return x.id===id});if(i<0)arr.push(v);else arr[i]=v;lsSave();render();return Promise.resolve()},
+    del:function(id){if(id[0]==="c")cars=cars.filter(function(x){return x.id!==id});else bookings=bookings.filter(function(x){return x.id!==id});lsSave();render();return Promise.resolve()}
+  };
+  $("status").textContent="⚠️ শুধু এই ব্রাউজারে সংরক্ষিত (ব্রাউজারের ডেটা মুছলে হারাতে পারে)";
+  render();
+}
+async function init(){
+  var db=null,user=null,id=null;
+  try{if(window.claude&&window.claude.use){db=await window.claude.use("db");user=await window.claude.use("user")}}catch(e){}
+  if(db&&user){try{id=await user.id()}catch(e){}}
+  if(!db||!id){useLocal();return}
+  try{
+    var col=db.collection("data/users/"+id);
+    store={put:function(i,o){return col.doc(i).set(o)},del:function(i){return col.doc(i).delete()}};
+    var got=false,tm=setTimeout(function(){if(!got)useLocal()},10000);
+    col.onSnapshot(function(snap){
+      got=true;clearTimeout(tm);
+      var c=[],b=[];
+      snap.docs.forEach(function(d){var v=Object.assign({id:d.id},d.data()||{});(d.id[0]==="c"?c:b).push(v)});
+      cars=c;bookings=b;
+      $("status").textContent="☁️ আপনার অ্যাকাউন্টে নিরাপদে সংরক্ষিত (শুধু আপনি দেখতে পারেন)";
+      render();
+    },function(){if(!got){clearTimeout(tm);useLocal()}});
+  }catch(e){useLocal()}
+}
+
+/* ---------- রেন্ডার ---------- */
+function render(){
+  var a=document.activeElement;
+  if(a&&/INPUT/.test(a.tagName)&&$("app").contains(a)){setTimeout(render,1500);return}
+  if(view.car&&!cars.some(function(c){return c.id===view.car}))view.car=null;
+  $("app").innerHTML=view.car?carPage():homePage();
+}
+function homePage(){
+  var now=Date.now(),h='<div class="card"><h2>আমার গাড়ি</h2>';
+  if(!cars.length)h+='<div class="empty">এখনো কোনো গাড়ি নেই। নিচে প্রথম গাড়িটি যোগ করুন।</div>';
+  cars.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).forEach(function(c){
+    var busy=bookings.some(function(b){return b.carId===c.id&&b.start<=now&&b.end>now});
+    h+='<div class="carrow" data-a="open" data-v="'+c.id+'"><div><b>'+esc(c.name)+'</b><small>'+esc(c.plate||"")+'</small></div>'+
+       '<span class="pill '+(busy?'b':'f')+'">'+(busy?'এখন বুকড':'এখন ফাঁকা')+'</span></div>';
+  });
+  h+='</div><div class="card"><h2>নতুন গাড়ি যোগ করুন</h2>'+
+     '<label for="cName">গাড়ির নাম/মডেল</label><input id="cName" maxlength="50" placeholder="যেমন: Toyota Axio">'+
+     '<label for="cPlate">নম্বর প্লেট (ঐচ্ছিক)</label><input id="cPlate" maxlength="20">'+
+     '<div class="msg" id="cMsg"></div><button class="btn" data-a="addcar">গাড়ি যোগ করুন</button></div>';
+  return h;
+}
+function carPage(){
+  var car=cars.find(function(c){return c.id===view.car});
+  var bk=carBk();
+  var h='<div class="top"><button class="sm" data-a="back">← সব গাড়ি</button><button class="sm" data-a="delcar">গাড়ি মুছুন</button></div>'+
+        '<div class="card"><h2>'+esc(car.name)+(car.plate?' · '+esc(car.plate):'')+'</h2>'+
+        '<div class="legend"><span><i style="background:var(--g)"></i>ফাঁকা</span><span><i style="background:var(--r)"></i>বুকড</span></div>'+
+        '<div class="mnav"><button class="sm" data-a="prev">‹</button><b>'+MONTHS[view.m]+' '+view.y+'</b><button class="sm" data-a="next">›</button></div>'+
+        '<div class="cal">';
+  WD.forEach(function(w){h+='<div class="wd">'+w+'</div>'});
+  var first=new Date(view.y,view.m,1).getDay(),n=new Date(view.y,view.m+1,0).getDate(),t=new Date(),tk=dkey(t.getFullYear(),t.getMonth(),t.getDate());
+  for(var i=0;i<first;i++)h+='<div></div>';
+  for(var d=1;d<=n;d++){
+    var k=dkey(view.y,view.m,d),s0=dayStart(k),strip="";
+    for(var x=0;x<24;x++){var s=s0+x*H;strip+='<i'+(bk.some(function(b){return ov(b,s,s+H)})?' class="r"':'')+'></i>'}
+    h+='<div class="day'+(k===view.day?' sel':'')+(k===tk?' today':'')+'" data-a="day" data-v="'+k+'" style="cursor:pointer"><b>'+d+'</b><div class="strip">'+strip+'</div></div>';
+  }
+  h+='</div></div>';
+  if(view.day)h+=dayCard(bk);
+  return h;
+}
+function dayCard(bk){
+  var k=view.day,s0=dayStart(k),dd=new Date(s0);
+  var h='<div class="card"><h2>'+dd.getDate()+' '+MONTHS[dd.getMonth()]+' '+dd.getFullYear()+' — ২৪ ঘণ্টার হিসাব</h2>';
+  for(var x=0;x<24;x++){
+    var s=s0+x*H,b=bk.find(function(q){return ov(q,s,s+H)});
+    var lab=p2(x)+':00–'+p2((x+1)%24)+':00';
+    h+=b?'<div class="slot busy"><b>'+lab+'</b><span>'+esc(b.name)+' · '+fmt(b.start)+' → '+fmt(b.end)+'</span></div>'
+        :'<div class="slot free" data-a="slot" data-v="'+x+'"><b>'+lab+'</b><span>ফাঁকা (চাপলে বুকিং ফর্মে যাবে)</span></div>';
+  }
+  h+='</div>';
+  var eb=view.edit?bk.find(function(b){return b.id===view.edit}):null;
+  var from=eb?eb.start:s0+9*H,to=eb?eb.end:s0+18*H;
+  h+='<div class="card" id="form"><h2>'+(eb?'বুকিং সম্পাদনা':'নতুন বুকিং')+'</h2>'+
+     '<label for="bName">কে বুক করেছে (নাম)</label><input id="bName" maxlength="60" value="'+esc(eb?eb.name:"")+'">'+
+     '<label for="bPhone">ফোন (ঐচ্ছিক)</label><input id="bPhone" maxlength="30" inputmode="tel" value="'+esc(eb?eb.phone:"")+'">'+
+     '<div class="row2"><div><label for="bFrom">শুরু</label><input type="datetime-local" id="bFrom" value="'+tl(from)+'"></div>'+
+     '<div><label for="bTo">শেষ</label><input type="datetime-local" id="bTo" value="'+tl(to)+'"></div></div>'+
+     '<div class="msg" id="bMsg"></div><button class="btn" data-a="savebk">'+(eb?'আপডেট করুন':'বুকিং সংরক্ষণ')+'</button>'+
+     (eb?'<button class="btn" style="background:var(--soft);color:var(--text)" data-a="cancel">বাতিল করুন</button>':'')+'</div>';
+  var day=bk.filter(function(b){return ov(b,s0,s0+24*H)}).sort(function(a,b){return a.start-b.start});
+  h+='<div class="card"><h2>এই দিনের বুকিং</h2>';
+  if(!day.length)h+='<div class="empty">এই দিনে কোনো বুকিং নেই।</div>';
+  day.forEach(function(b){
+    h+='<div class="bk"><div><b>'+esc(b.name)+'</b><small>'+fmt(b.start)+' → '+fmt(b.end)+(b.phone?' · '+esc(b.phone):'')+'</small></div>'+
+       '<div class="acts"><button class="sm" data-a="editbk" data-v="'+b.id+'">এডিট</button><button class="sm" data-a="delbk" data-v="'+b.id+'">মুছুন</button></div></div>';
+  });
+  return h+'</div>';
+}
+
+/* ---------- কাজ ---------- */
+function sure(t,fn){
+  if(t._arm){clearTimeout(t._tm);t._arm=0;fn();return}
+  t._arm=1;var o=t.textContent;t.textContent="নিশ্চিত?";t.classList.add("sure");
+  t._tm=setTimeout(function(){t._arm=0;t.textContent=o;t.classList.remove("sure")},3000);
+}
+$("app").addEventListener("click",function(ev){
+  var t=ev.target.closest("[data-a]");if(!t)return;
+  var a=t.dataset.a,v=t.dataset.v;
+  if(a==="open"){var n=new Date();view={car:v,y:n.getFullYear(),m:n.getMonth(),day:dkey(n.getFullYear(),n.getMonth(),n.getDate()),edit:null};render()}
+  else if(a==="back"){view.car=null;render()}
+  else if(a==="addcar"){
+    var nm=$("cName").value.trim();
+    if(!nm){$("cMsg").textContent="গাড়ির নাম লিখুন।";return}
+    store.put(uid("c"),{name:nm,plate:$("cPlate").value.trim()});
+  }
+  else if(a==="delcar"){sure(t,function(){
+    var id=view.car,ids=carBk().map(function(b){return b.id});
+    view.car=null;
+    Promise.all(ids.concat([id]).map(function(i){return store.del(i)})).then(render);
+  })}
+  else if(a==="prev"){view.m--;if(view.m<0){view.m=11;view.y--}render()}
+  else if(a==="next"){view.m++;if(view.m>11){view.m=0;view.y++}render()}
+  else if(a==="day"){view.day=v;view.edit=null;render()}
+  else if(a==="slot"){
+    var s=dayStart(view.day)+Number(v)*H;
+    $("bFrom").value=tl(s);$("bTo").value=tl(s+H);
+    $("form").scrollIntoView({behavior:"smooth",block:"center"});
+  }
+  else if(a==="editbk"){view.edit=v;render();$("form").scrollIntoView({behavior:"smooth",block:"center"})}
+  else if(a==="cancel"){view.edit=null;render()}
+  else if(a==="delbk"){sure(t,function(){if(view.edit===v)view.edit=null;store.del(v)})}
+  else if(a==="savebk"){
+    var name=$("bName").value.trim(),msg=$("bMsg");msg.textContent="";
+    var s2=new Date($("bFrom").value).getTime(),e2=new Date($("bTo").value).getTime();
+    if(!name){msg.textContent="বুকিংকারীর নাম লিখুন।";return}
+    if(isNaN(s2)||isNaN(e2)){msg.textContent="শুরু ও শেষের সময় দিন।";return}
+    if(e2<=s2){msg.textContent="শেষের সময় অবশ্যই শুরুর পরে হতে হবে।";return}
+    var clash=carBk().find(function(b){return b.id!==view.edit&&ov(b,s2,e2)});
+    if(clash){msg.textContent="এই সময়ে আগে থেকেই বুকিং আছে: "+clash.name+" ("+fmt(clash.start)+" → "+fmt(clash.end)+")";return}
+    var id=view.edit||uid("b");view.edit=null;
+    var d=new Date(s2);view.y=d.getFullYear();view.m=d.getMonth();view.day=dkey(d.getFullYear(),d.getMonth(),d.getDate());
+    store.put(id,{carId:view.car,name:name,phone:$("bPhone").value.trim(),start:s2,end:e2});
+  }
+});
+render();
+init();
+</script>
+</body>
+</html>
